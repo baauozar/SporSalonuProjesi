@@ -1,0 +1,191 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using SporSalonuProjesi.Data.Entities
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en" class="sticky-header-reveal">
+<head>
+    <!-- Basic -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Title'ı dinamik hale getiriyoruz -->
+    <title>@ViewData["Title"] - Spor Salonu</title>
+
+    <meta name="keywords" content="WebSite Template" />
+    <meta name="description" content="Porto - Multipurpose Website Template">
+    <meta name="author" content="okler.net">
+
+    <!-- Favicon (Tüm linkler ~/ ile başlıyor) -->
+    <link rel="shortcut icon" href="@Url.Content("~/YaslamLogo.ico")" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="@Url.Content("~/YaslamLogo.ico")">
+
+    <!-- Mobile Metas -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
+
+    <!-- Web Fonts  -->
+    <link id="googleFonts" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700&display=swap" rel="stylesheet" type="text/css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="@Url.Content("~/vendor/bootstrap/css/bootstrap.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/fontawesome-free/css/all.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/animate/animate.compat.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/simple-line-icons/css/simple-line-icons.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/owl.carousel/assets/owl.carousel.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/owl.carousel/assets/owl.theme.default.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/magnific-popup/magnific-popup.min.css")">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="@Url.Content("~/css/theme.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/theme-elements.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/theme-blog.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/theme-shop.css")"> 
+
+    <!-- Revolution Slider CSS -->
+    <link rel="stylesheet" href="@Url.Content("~/vendor/rs-plugin/css/settings.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/rs-plugin/css/layers.css")">
+    <link rel="stylesheet" href="@Url.Content("~/vendor/rs-plugin/css/navigation.css")">
+
+    <!-- Demo CSS -->
+    <link rel="stylesheet" href="@Url.Content("~/css/demo-gym.css")">
+
+    <!-- Skin CSS -->
+    <link id="skinCSS" rel="stylesheet" href="@Url.Content("~/css/skin-gym.css")">
+
+    <!-- Theme Custom CSS -->
+    <!-- Her sayfanın kendi özel CSS'ini ekleyebilmesi için -->
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+<body>
+
+    <div class="body">
+        <header id="header" class="header-floating-bar header-floating-bar-static-sticky" data-plugin-options="{'stickyEnabled': true, 'stickyEffect': 'reveal', 'stickyEnableOnBoxed': true, 'stickyEnableOnMobile': false, 'stickyStartAt': 0, 'stickySetTop': '0px', 'stickyChangeLogo': false}">
+            <div class="header-body bg-color-dark box-shadow-none">
+                <div class="header-container header-container-height-sm container">
+                    <div class="header-row">
+                        <div class="header-column">
+                            <div class="header-row">
+                                <div class="header-logo">
+                                    <!-- Ana sayfa linki -->
+                                    <a asp-controller="Home" asp-action="Index">
+                                        <img alt="Porto Gym" width="160" height="70" src="@Url.Content("~/Yaslam.png")">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header-column justify-content-end me-lg-4">
+                            <div class="header-row">
+                                <div class="header-nav header-nav-links header-nav-dropdowns-dark header-nav-force-light-text header-nav-force-light-text-active-skin-color order-2 order-lg-1">
+                                    <div class="header-nav-main header-nav-main-mobile-dark header-nav-main-dropdown-no-borders header-nav-main-clone-items header-nav-main-slide header-nav-main-square header-nav-main-effect-2 header-nav-main-sub-effect-1">
+                                        <nav class="collapse">
+                                            <ul class="nav nav-pills" id="mainNav">
+                                                <!-- Tüm statik linkleri asp- tag helper'ları ile güncelledik -->
+                                                <li>
+                                                    <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                                                </li>
+                                                <li>
+                                                    <a class="nav-link" asp-controller="AboutUs" asp-action="Index">About Us</a>
+                                                </li>
+                                                <li>
+                                                    <a class="nav-link" asp-controller="Classes" asp-action="Index">Classes</a>
+                                                </li>
+                                                <li>
+                                                    <a class="nav-link" asp-controller="Trainers" asp-action="Index">Staff</a>
+                                                </li>
+                                                <li>
+                                                    <a class="nav-link" asp-controller="Price" asp-action="Index">Pricing</a>
+                                                </li>
+                                                <li>
+                                                    <a class="nav-link" asp-controller="Contact" asp-action="Index">Contact Us</a>
+                                                </li>
+
+                                                <!-- PDF GEREKSİNİMLERİ (Dinamik Linkler) -->
+                                                @if (SignInManager.IsSignedIn(User))
+                                                {
+                                                    // Kullanıcı "Admin" rolündeyse "Admin Paneli" linkini göster
+                                                    @if (User.IsInRole("Admin"))
+                                                    {
+                                                        <li>
+                                                            <a class="nav-link fw-bold text-warning" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
+                                                        </li>
+                                                    }
+                                                    // Kullanıcı "Uye" rolündeyse "Randevularım" linkini göster
+                                                    @if (User.IsInRole("Uye"))
+                                                    {
+                                                        <li>
+                                                            <a class="nav-link" asp-controller="Appointment" asp-action="Index">My Appointments</a>
+                                                        </li>
+                                                    }
+                                                }
+                                            </ul>
+                                        </nav>
+                                    </div>
+
+                                    <!--
+                                    DİNAMİK GİRİŞ/ÇIKIŞ BÖLÜMÜ
+                                    Statik "Join Now" butonu yerine, _LoginPartial'ı çağırıyoruz.
+                                    -->
+                                    <partial name="_LoginPartial" />
+
+                                    <button class="btn header-btn-collapse-nav" data-bs-toggle="collapse" data-bs-target=".header-nav-main nav">
+                                        <i class="fas fa-bars"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Diğer .cshtml sayfalarının (Staff/Detail gibi) içeriği buraya gelecek -->
+        @RenderBody()
+
+        <footer id="footer" class="bg-color-quaternary">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <ul class="social-icons custom-social-icons">
+                            <li class="social-icons-instagram"><a href="http://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a></li>
+                            <li class="social-icons-facebook"><a href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                            <li class="social-icons-x"><a href="http://www.x.com/" target="_blank" title="X"><i class="fab fa-x-twitter"></i></a></li>
+                            <li class="social-icons-googleplus"><a href="http://www.google.com/" target="_blank" title="Google Plus"><i class="fab fa-google-plus-g"></i></a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-lg-12 text-center">
+                        <p>2025 © Porto <strong class="text-color-light font-weight-normal">The Gym</strong> Copyright All Rights Reserved.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Vendor -->
+    <script src="@Url.Content("~/vendor/plugins/js/plugins.min.js")"></script>
+
+    <!-- Theme Base, Components and Settings -->
+    <script src="@Url.Content("~/js/theme.js")"></script>
+
+    <!-- Revolution Slider Scripts -->
+    <script src="@Url.Content("~/vendor/rs-plugin/js/jquery.themepunch.tools.min.js")"></script>
+    <script src="@Url.Content("~/vendor/rs-plugin/js/jquery.themepunch.revolution.min.js")"></script>
+
+    <!-- Demo -->
+    <script src="@Url.Content("~/js/demo-gym.js")"></script>
+    <script src="@Url.Content("~/js/view.contact.js")"></script>
+
+
+
+    <!-- Theme Initialization Files -->
+    <script src="@Url.Content("~/js/theme.init.js")"></script>
+
+    <!-- Her sayfanın kendi özel JS'ini ekleyebilmesi için -->
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

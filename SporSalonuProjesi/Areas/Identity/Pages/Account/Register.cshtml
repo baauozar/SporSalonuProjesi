@@ -1,0 +1,55 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div role="main" class="main">
+    <section class="section section-no-border section-light custom-padding-top-1 mb-0">
+        <div class="container" style="min-height: 500px;">
+            <div class="row mt-4">
+                <div class="col-lg-6 offset-lg-3">
+
+                    <h1 class="font-weight-bold text-color-primary mb-2">@ViewData["Title"]</h1>
+                    <p>Yeni bir hesap oluşturun.</p>
+                    <hr />
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                        <!--
+                            PDF GEREKSİNİMİ İÇİN ÖNEMLİ NOT:
+                            PDF, sizden FullName, Height, Weight gibi ekstra alanlar istiyor.
+                            Bu alanları buraya <div class="form-group mb-3">...</div> olarak eklemelisiniz
+                            ve Register.cshtml.cs dosyasını da düzenlemelisiniz.
+                            Şimdilik sadece temel kayıt formunu yapıyoruz.
+                        -->
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Email" class="text-color-dark"></label>
+                            <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Password" class="text-color-dark"></label>
+                            <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="new-password" aria-required="true" placeholder="password" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.ConfirmPassword" class="text-color-dark"></label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control form-control-lg" autocomplete="new-password" aria-required="true" placeholder="confirm password" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg w-100 text-uppercase custom-font-weight-medium">Kayıt Ol</button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
