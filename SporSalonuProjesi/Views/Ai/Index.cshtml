@@ -1,0 +1,116 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+}
+
+@model SporSalonuProjesi.Models.AIRecommendationViewModel
+@{
+    ViewData["Title"] = "AI Fitness Önerileri";
+}
+
+<section class="page-header page-header-modern bg-color-quaternary page-header-md">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 align-self-center p-static order-2 text-center">
+                <h1 class="font-weight-bold text-dark">AI Fitness Danışmanı</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card border-0 shadow">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4">Kişiselleştirilmiş Fitness Önerileri</h3>
+                    <p class="text-center text-muted mb-4">
+                        Yapay zeka destekli sistemimiz, size özel egzersiz ve diyet planları oluşturur
+                    </p>
+
+                    <form asp-action="GetRecommendation" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Height" class="form-label"></label>
+                                <input asp-for="Height" class="form-control" placeholder="Örn: 175" />
+                                <span asp-validation-for="Height" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Weight" class="form-label"></label>
+                                <input asp-for="Weight" class="form-control" placeholder="Örn: 75" />
+                                <span asp-validation-for="Weight" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="BodyType" class="form-label"></label>
+                            <select asp-for="BodyType" class="form-select">
+                                <option value="">Vücut tipinizi seçin</option>
+                                <option value="Ektomorf (İnce yapılı)">Ektomorf (İnce yapılı)</option>
+                                <option value="Mezomorf (Atletik yapılı)">Mezomorf (Atletik yapılı)</option>
+                                <option value="Endomorf (Dolgun yapılı)">Endomorf (Dolgun yapılı)</option>
+                            </select>
+                            <span asp-validation-for="BodyType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FitnessGoal" class="form-label"></label>
+                            <select asp-for="FitnessGoal" class="form-select">
+                                <option value="">Hedefinizi seçin</option>
+                                <option value="Kilo Verme">Kilo Verme</option>
+                                <option value="Kas Kütlesi Artırma">Kas Kütlesi Artırma</option>
+                                <option value="Dayanıklılık Geliştirme">Dayanıklılık Geliştirme</option>
+                                <option value="Genel Fitness">Genel Fitness</option>
+                                <option value="Tonlama (Şekillendirme)">Tonlama (Şekillendirme)</option>
+                            </select>
+                            <span asp-validation-for="FitnessGoal" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="RecommendationType" class="form-label">Öneri Tipi</label>
+                            <select asp-for="RecommendationType" class="form-select">
+                                <option value="workout">Sadece Egzersiz Programı</option>
+                                <option value="diet">Sadece Diyet Planı</option>
+                                <option value="both">Her İkisi</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="BodyImage" class="form-label"></label>
+                            <input asp-for="BodyImage" type="file" class="form-control" accept="image/*" />
+                            <small class="form-text text-muted">
+                                Vücut fotoğrafınızı yüklerseniz AI daha detaylı analiz yapabilir
+                            </small>
+                            <span asp-validation-for="BodyImage" class="text-danger"></span>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-magic me-2"></i>AI Önerisi Al
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <h5><i class="fas fa-info-circle me-2"></i>Nasıl Çalışır?</h5>
+                <ul class="mb-0">
+                    <li>Vücut bilgilerinizi girin</li>
+                    <li>İsteğe bağlı olarak vücut fotoğrafınızı yükleyin</li>
+                    <li>AI, size özel egzersiz ve diyet planı oluşturur</li>
+                    <li>Gelecekte nasıl görüneceğinizi görmek için görsel oluşturabilirsiniz</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

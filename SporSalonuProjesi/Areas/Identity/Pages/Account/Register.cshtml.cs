@@ -1,5 +1,5 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+﻿// Bu dosyanın tamamını Areas/Identity/Pages/Account/Register.cshtml.cs ile değiştirin
+
 #nullable disable
 
 using System;
@@ -18,7 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using SporSalonuProjesi.Data.Entities;
+using SporSalonuProjesi.Data.Entities; // ApplicationUser için bu using gerekli
 
 namespace SporSalonuProjesi.Areas.Identity.Pages.Account
 {
@@ -46,58 +46,45 @@ namespace SporSalonuProjesi.Areas.Identity.Pages.Account
             _emailSender = emailSender;
         }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [BindProperty]
         public InputModel Input { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public string ReturnUrl { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Required]
             [EmailAddress]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Required]
             [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
             public string Password { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
+
+            // ----- PDF GEREKSİNİMLERİ BURAYA EKLENDİ -----
+            [Required]
+            [Display(Name = "Full Name")]
+            public string FullName { get; set; }
+
+            [Display(Name = "Height (cm)")]
+            public double? Height { get; set; } // Nullable (opsiyonel)
+
+            [Display(Name = "Weight (kg)")]
+            public double? Weight { get; set; } // Nullable (opsiyonel)
+
+            [Display(Name = "Your Goals (e.g., 'Lose weight')")]
+            public string Goals { get; set; }
+            // ---------------------------------------------
         }
 
 
@@ -113,7 +100,23 @@ namespace SporSalonuProjesi.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
-                var user = CreateUser();
+                // var user = CreateUser();
+
+                // ----- KULLANICI OLUŞTURMA GÜNCELLENDİ -----
+                // CreateUser() metodu yerine doğrudan ApplicationUser oluşturuyoruz
+                var user = new ApplicationUser
+                {
+                    // Temel alanlar
+                    UserName = Input.Email,
+                    Email = Input.Email,
+
+                    // PDF'ten gelen ekstra alanlar
+                    FullName = Input.FullName,
+                    Height = Input.Height,
+                    Weight = Input.Weight,
+                    Goals = Input.Goals
+                };
+                // -----------------------------------------
 
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -122,6 +125,9 @@ namespace SporSalonuProjesi.Areas.Identity.Pages.Account
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    // YENİ KULLANICIYA OTOMATİK OLARAK "Uye" ROLÜNÜ VER
+                    await _userManager.AddToRoleAsync(user, "Uye");
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -179,3 +185,4 @@ namespace SporSalonuProjesi.Areas.Identity.Pages.Account
         }
     }
 }
+

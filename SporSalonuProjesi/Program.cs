@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services; // <-- E-POSTA SERVİSİ İÇİN GEREKLİ
 using Microsoft.EntityFrameworkCore;
 using SporSalonuProjesi.Data;
 using SporSalonuProjesi.Data.Entities;
 using SporSalonuProjesi.Seed;
+using SporSalonuProjesi.Service;
+using SporSalonuProjesi.Services;              // <-- E-POSTA SERVİSİ İÇİN GEREKLİ
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -14,10 +17,11 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
+// HATA BURADAYDI: Bu satır silindi (çift çağrıyı engellemek için)
+// builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Identity sistemi (parola ayarlarıyla birlikte)
-// SADECE BİR KEZ ÇAĞIRILIYOR
+// Identity sistemi (SADECE BU BLOK KALMALI)
+// Bu blok hem Rolleri (IdentityRole) hem de gevşetilmiş parola kurallarını destekler
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     // PDF'teki "sau" şifresinin çalışması için kuralları gevşet
@@ -33,9 +37,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages(); // Identity UI için gerekli
 
+// DÜZELTME: IEmailSender servisini burada kaydediyoruz
+// Bu, Register sayfasının çökmesini engelleyecek.
+builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddScoped<IAIRecommendationService, OpenAIRecommendationService>();
+
 var app = builder.Build();
 
-// ----- Seed'i BURADA çağır -----
+// ----- Seed'i BURADA çağır (Logging ile) -----
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -54,11 +63,11 @@ using (var scope = app.Services.CreateScope())
         if (!canConnect)
         {
             logger.LogError("Cannot connect to database! Check your connection string.");
-            return;
+            return; // Hata varsa burada dur
         }
 
         // Check and apply migrations
-        var pendingMigrations = context.Database.GetPendingMigrations().ToList();
+        var pendingMigrations = (await context.Database.GetPendingMigrationsAsync()).ToList();
         logger.LogInformation($"Pending migrations count: {pendingMigrations.Count}");
 
         if (pendingMigrations.Any())
@@ -80,15 +89,16 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         logger.LogError(ex, "✗ CRITICAL ERROR during database initialization");
-        // Don't swallow the exception in development
         if (app.Environment.IsDevelopment())
         {
-            throw;
+            throw; // Geliştirme ortamındaysan hatayı göster
         }
     }
 
     logger.LogInformation("=== DATABASE INITIALIZATION COMPLETED ===");
 }
+// ----- Seed bitti -----
+
 
 if (!app.Environment.IsDevelopment())
 {

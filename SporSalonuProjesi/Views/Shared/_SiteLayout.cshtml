@@ -6,18 +6,15 @@
 <!DOCTYPE html>
 <html lang="en" class="sticky-header-reveal">
 <head>
-    <!-- Basic -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Title'ı dinamik hale getiriyoruz -->
     <title>@ViewData["Title"] - Spor Salonu</title>
 
     <meta name="keywords" content="WebSite Template" />
     <meta name="description" content="Porto - Multipurpose Website Template">
     <meta name="author" content="okler.net">
 
-    <!-- Favicon (Tüm linkler ~/ ile başlıyor) -->
+    <!-- Favicon -->
     <link rel="shortcut icon" href="@Url.Content("~/YaslamLogo.ico")" type="image/x-icon" />
     <link rel="apple-touch-icon" href="@Url.Content("~/YaslamLogo.ico")">
 
@@ -40,7 +37,7 @@
     <link rel="stylesheet" href="@Url.Content("~/css/theme.css")">
     <link rel="stylesheet" href="@Url.Content("~/css/theme-elements.css")">
     <link rel="stylesheet" href="@Url.Content("~/css/theme-blog.css")">
-    <link rel="stylesheet" href="@Url.Content("~/css/theme-shop.css")"> 
+    <link rel="stylesheet" href="@Url.Content("~/css/theme-shop.css")">
 
     <!-- Revolution Slider CSS -->
     <link rel="stylesheet" href="@Url.Content("~/vendor/rs-plugin/css/settings.css")">
@@ -53,85 +50,72 @@
     <!-- Skin CSS -->
     <link id="skinCSS" rel="stylesheet" href="@Url.Content("~/css/skin-gym.css")">
 
-    <!-- Theme Custom CSS -->
-    <!-- Her sayfanın kendi özel CSS'ini ekleyebilmesi için -->
     @await RenderSectionAsync("Styles", required: false)
-
 </head>
 <body>
-
     <div class="body">
         <header id="header" class="header-floating-bar header-floating-bar-static-sticky" data-plugin-options="{'stickyEnabled': true, 'stickyEffect': 'reveal', 'stickyEnableOnBoxed': true, 'stickyEnableOnMobile': false, 'stickyStartAt': 0, 'stickySetTop': '0px', 'stickyChangeLogo': false}">
             <div class="header-body bg-color-dark box-shadow-none">
-                <div class="header-container header-container-height-sm container">
+                <div class="header-container header-container-height-sm container-fluid px-4">
                     <div class="header-row">
-                        <div class="header-column">
+                        <div class="header-column" style="flex: 0 0 auto;">
                             <div class="header-row">
                                 <div class="header-logo">
-                                    <!-- Ana sayfa linki -->
                                     <a asp-controller="Home" asp-action="Index">
-                                        <img alt="Porto Gym" width="160" height="70" src="@Url.Content("~/Yaslam.png")">
+                                        <img alt="Porto Gym" width="140" height="60" src="@Url.Content("~/Yaslam.png")">
                                     </a>
                                 </div>
                             </div>
                         </div>
-                        <div class="header-column justify-content-end me-lg-4">
-                            <div class="header-row">
-                                <div class="header-nav header-nav-links header-nav-dropdowns-dark header-nav-force-light-text header-nav-force-light-text-active-skin-color order-2 order-lg-1">
+                        <div class="header-column justify-content-center flex-grow-1">
+                            <div class="header-row w-100 justify-content-center">
+                                <div class="header-nav header-nav-links header-nav-dropdowns-dark header-nav-force-light-text header-nav-force-light-text-active-skin-color">
                                     <div class="header-nav-main header-nav-main-mobile-dark header-nav-main-dropdown-no-borders header-nav-main-clone-items header-nav-main-slide header-nav-main-square header-nav-main-effect-2 header-nav-main-sub-effect-1">
                                         <nav class="collapse">
-                                            <ul class="nav nav-pills" id="mainNav">
-                                                <!-- Tüm statik linkleri asp- tag helper'ları ile güncelledik -->
-                                                <li>
+                                            <ul class="nav nav-pills justify-content-center" id="mainNav">
+                                                <li class="nav-item">
                                                     <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                                                 </li>
-                                                <li>
+                                                <li class="nav-item">
                                                     <a class="nav-link" asp-controller="AboutUs" asp-action="Index">About Us</a>
                                                 </li>
-                                                <li>
+                                                <li class="nav-item">
                                                     <a class="nav-link" asp-controller="Classes" asp-action="Index">Classes</a>
                                                 </li>
-                                                <li>
-                                                    <a class="nav-link" asp-controller="Trainers" asp-action="Index">Staff</a>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" asp-controller="Trainers" asp-action="Index">Trainers</a>
                                                 </li>
-                                                <li>
+                                                <li class="nav-item">
                                                     <a class="nav-link" asp-controller="Price" asp-action="Index">Pricing</a>
                                                 </li>
-                                                <li>
+                                                <li class="nav-item">
                                                     <a class="nav-link" asp-controller="Contact" asp-action="Index">Contact Us</a>
                                                 </li>
-
-                                                <!-- PDF GEREKSİNİMLERİ (Dinamik Linkler) -->
-                                                @if (SignInManager.IsSignedIn(User))
+                                                <li class="nav-item">
+                                                    <a class="nav-link" asp-controller="Home" asp-action="Contact">Ai </a>
+                                                </li>
+                                                @if (SignInManager.IsSignedIn(User) && User.IsInRole("Uye"))
                                                 {
-                                                    // Kullanıcı "Admin" rolündeyse "Admin Paneli" linkini göster
-                                                    @if (User.IsInRole("Admin"))
-                                                    {
-                                                        <li>
-                                                            <a class="nav-link fw-bold text-warning" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
-                                                        </li>
-                                                    }
-                                                    // Kullanıcı "Uye" rolündeyse "Randevularım" linkini göster
-                                                    @if (User.IsInRole("Uye"))
-                                                    {
-                                                        <li>
-                                                            <a class="nav-link" asp-controller="Appointment" asp-action="Index">My Appointments</a>
-                                                        </li>
-                                                    }
+                                                    <li class="nav-item">
+                                                        <a class="nav-link" asp-controller="Appointment" asp-action="Index">My Appointments</a>
+                                                    </li>
+                                                }
+                                                @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                                                {
+                                                    <li class="nav-item">
+                                                        <a class="nav-link fw-bold text-warning" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
+                                                    </li>
                                                 }
                                             </ul>
                                         </nav>
                                     </div>
-
-                                    <!--
-                                    DİNAMİK GİRİŞ/ÇIKIŞ BÖLÜMÜ
-                                    Statik "Join Now" butonu yerine, _LoginPartial'ı çağırıyoruz.
-                                    -->
-                                    <partial name="_LoginPartial" />
-
                                     <button class="btn header-btn-collapse-nav" data-bs-toggle="collapse" data-bs-target=".header-nav-main nav">
                                         <i class="fas fa-bars"></i>
                                     </button>
+                                </div>
+
+                                <div class="d-none d-lg-flex order-1 order-lg-2 ms-auto">
+                                    <partial name="_LoginPartial" />
                                 </div>
                             </div>
                         </div>
@@ -140,7 +124,6 @@
             </div>
         </header>
 
-        <!-- Diğer .cshtml sayfalarının (Staff/Detail gibi) içeriği buraya gelecek -->
         @RenderBody()
 
         <footer id="footer" class="bg-color-quaternary">
@@ -179,12 +162,24 @@
     <script src="@Url.Content("~/js/demo-gym.js")"></script>
     <script src="@Url.Content("~/js/view.contact.js")"></script>
 
-
-
     <!-- Theme Initialization Files -->
     <script src="@Url.Content("~/js/theme.init.js")"></script>
 
-    <!-- Her sayfanın kendi özel JS'ini ekleyebilmesi için -->
+    <script>
+        // Fix for dynamic menu items
+        $(document).ready(function() {
+            // Force the navigation to reinitialize
+            if (typeof theme !== 'undefined' && theme.Nav) {
+                theme.Nav.initialize();
+            }
+
+            // Ensure the nav is visible on desktop
+            if ($(window).width() >= 992) {
+                $('.header-nav-main nav').addClass('show');
+            }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
